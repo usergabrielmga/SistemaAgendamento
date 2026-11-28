@@ -84,7 +84,16 @@ export default function AppointmentModal({ appointment, open, onClose }: Props) 
                         <Row label="Cliente" value={appointment.client} />
                         <Row label="Telefone" value={appointment.telephone} />
                         <Row label="Serviço" value={appointment.service} />
-                        <Row label="Data" value={appointment.date} />
+                        <Row
+                            label="Data"
+                            value={
+                                appointment.date
+                                    ? new Date(appointment.date).toLocaleDateString("pt-BR", {
+                                        timeZone: "UTC",
+                                    })
+                                    : ""
+                            }
+                        />
                         <Row label="Horário" value={appointment.hour} />
                         <Row label="Valor" value={`R$ ${appointment.price}`} />
                     </div>

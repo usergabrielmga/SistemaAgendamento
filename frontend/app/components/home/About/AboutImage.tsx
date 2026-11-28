@@ -43,11 +43,11 @@ export default function AboutImage() {
         "
       >
         <h3 className="text-2xl sm:text-3xl font-bold">
-          3+
+          1+
         </h3>
 
         <p className="text-xs sm:text-sm opacity-90">
-          anos de experiência
+          ano de experiência
         </p>
       </div>
 

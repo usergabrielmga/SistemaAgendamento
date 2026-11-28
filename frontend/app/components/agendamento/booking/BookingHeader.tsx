@@ -22,7 +22,7 @@ export default function BookingHeader() {
 
         <div className="flex flex-col items-center">
           <span className="mt-1 ml-5 text-[22px] font-bold tracking-[0.25rem] text-[#3a1c12] font-serif">
-            <Image src={BeautyLogo} alt="Beauty Studio Logo" />
+            <Image className="h-10 w-auto" src={BeautyLogo} alt="Beauty Studio Logo" />
           </span>
         </div>
 

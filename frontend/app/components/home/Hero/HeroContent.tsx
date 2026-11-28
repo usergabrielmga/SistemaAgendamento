@@ -30,7 +30,7 @@ export default function HeroContent() {
           text-white
         "
       >
-        Sobrancelhas que
+        Cílios que
         <br />
         definem o seu
         <br />

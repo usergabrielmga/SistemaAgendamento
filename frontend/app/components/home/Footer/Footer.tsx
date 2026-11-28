@@ -28,7 +28,7 @@ export default function Footer() {
                     </h2>
 
                     <p className="mt-4 sm:mt-6 text-sm sm:text-base leading-7 sm:leading-8 text-[#D7C9C2]">
-                        Especialista em design de sobrancelhas,
+                        Especialista em design de cílios,
                         valorizando sua beleza natural com um
                         atendimento personalizado.
                     </p>
@@ -53,7 +53,7 @@ export default function Footer() {
                         <div className="flex items-center gap-3">
                             <Phone size={18} className="shrink-0 text-[#D89B8A]" />
                             <span className="text-sm sm:text-base text-[#D7C9C2]">
-                                (43) 9819-9706
+                                (43) 99819-9706
                             </span>
                         </div>
 
@@ -117,7 +117,7 @@ export default function Footer() {
                     md:flex-row
                 ">
                     <p>
-                        © 2026 Jenyfer. Todos os direitos reservados.
+                        © 2026 Jhenyffer. Todos os direitos reservados.
                     </p>
                 </div>
             </div>

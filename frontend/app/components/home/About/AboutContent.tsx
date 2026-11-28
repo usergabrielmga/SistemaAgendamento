@@ -49,10 +49,10 @@ export default function AboutContent() {
           text-[#6E625C]
         "
       >
-        Sou designer de sobrancelhas apaixonada pelo que faço.
-        Cada atendimento é pensado para valorizar seus traços,
-        respeitando sua beleza natural e proporcionando uma
-        experiência acolhedora.
+        Sobre mim
+        Sou Jhenyffer Kassandra, Lash Designer, apaixonada por realçar a beleza de cada olhar e transformar pequenos detalhes em grandes diferenças.
+        Acredito que a extensão de cílios vai muito além da estética: é autoestima, confiança, cuidado e amor-próprio.
+        Cada atendimento é realizado com dedicação, carinho e respeito à individualidade de cada cliente, porque para mim, não é apenas sobre cílios, é sobre fazer cada mulher se sentir ainda mais linda e confiante.
       </p>
 
       <p

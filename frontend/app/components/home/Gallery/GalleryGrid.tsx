@@ -1,7 +1,7 @@
 "use client";
 
 import GalleryCard from "./GalleryCard";
-import imgFio4D from "../../../imgs/imgFio4D.jpeg";
+import imgcilios from "../../../imgs/imgcilios.jpeg";
 import imgFioBrasileiro from "../../../imgs/imgFioBrasileiro.jpeg";
 import imgSPALabial from "../../../imgs/imgSPALabial.jpeg";
 import ImgCilios from "../../../imgs/cilios.jpeg";
@@ -9,12 +9,12 @@ import ImgGaleria from "../../../imgs/img_galeria.jpeg";
 import ImgSombrancelha from "../../../imgs/sombrancelha.jpg";
 
 const images = [
-  imgFio4D,
+  imgcilios,
   imgFioBrasileiro,
-  imgSPALabial,
   ImgCilios,
   ImgGaleria,
   ImgSombrancelha,
+  imgSPALabial,
 ];
 
 export default function GalleryGrid() {

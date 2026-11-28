@@ -2,6 +2,8 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
+import BeautyLogo from "../../../imgs/beauty_studio_logo.png";
 
 export default function BookingHeader() {
   return (
@@ -20,7 +22,7 @@ export default function BookingHeader() {
 
         <div className="flex flex-col items-center">
           <span className="mt-1 ml-5 text-[22px] font-bold tracking-[0.25rem] text-[#3a1c12] font-serif">
-            JENYFER
+            <Image src={BeautyLogo} alt="Beauty Studio Logo" />
           </span>
         </div>
 

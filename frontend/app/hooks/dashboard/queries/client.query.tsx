@@ -39,9 +39,10 @@ export async function fetchClients(): Promise<ClientDetails[]> {
           service:
             service?.name ?? "Serviço",
           date:
-            new Date(
-              appointment.date
-            ).toLocaleDateString("pt-BR"),
+          appointment.date.split("T")[0]
+            .split("-")
+            .reverse()
+            .join("/"),
           status:
             appointment.status,
         };

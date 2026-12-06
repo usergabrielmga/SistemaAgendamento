@@ -25,7 +25,15 @@ export default function BlockedDatesCard({
   const [editing, setEditing] = useState<BlockedDate | null>(null);
 
   const formatDateInput = (date: string) => date.slice(0, 10);
-  const formatTimeInput = (time: string | null) => (time ? time.slice(11, 16) : "");
+  const formatTimeInput = (time: string | null) => {
+  if (!time) return "";
+
+  if (/^\d{2}:\d{2}/.test(time)) {
+    return time.slice(0, 5);
+  }
+
+  return time.slice(11, 16);
+};
 
   const {
     register,
@@ -212,7 +220,10 @@ export default function BlockedDatesCard({
                     <Calendar size={15} />
 
                     <span className="text-sm font-medium">
-                      {new Date(item.block_date).toLocaleDateString("pt-BR")}
+                    {(() => {
+                      const [year, month, day] = item.block_date.slice(0, 10).split("-");
+                      return `${day}/${month}/${year}`;
+                    })()}
                     </span>
                   </div>
 

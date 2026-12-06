@@ -3,14 +3,6 @@ import { Prisma } from "@prisma/client";
 
 type Transaction = Prisma.TransactionClient;
 
-import {
-    addMinutes,
-    eachDayOfInterval,
-    endOfMonth,
-    format,
-    startOfMonth,
-} from "date-fns";
-
 interface ServiceData {
     id_service: number;
     duration: number;
@@ -44,15 +36,33 @@ interface AvailabilityContext {
     blockedDates: BlockedDateData[];
 }
 
-/**
- * Formata um horário utilizando UTC.
- * Evita deslocamentos causados pelo fuso horário do servidor.
- */
 function formatUtcTime(date: Date): string {
     const hours = String(date.getUTCHours()).padStart(2, "0");
     const minutes = String(date.getUTCMinutes()).padStart(2, "0");
 
     return `${hours}:${minutes}`;
+}
+
+function formatUtcDate(date: Date): string {
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+    const day = String(date.getUTCDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+/**
+ * Recebe uma data construída a partir dos componentes locais
+ * (ano, mês e dia) e normaliza para UTC.
+ */
+function normalizeInputDate(date: Date): Date {
+    return new Date(
+        Date.UTC(
+            date.getFullYear(),
+            date.getMonth(),
+            date.getDate()
+        )
+    );
 }
 
 async function loadAvailabilityContext(
@@ -61,16 +71,8 @@ async function loadAvailabilityContext(
     month: number,
     year: number
 ): Promise<AvailabilityContext> {
-    const firstDay = startOfMonth(new Date(year, month - 1));
-    const lastDay = endOfMonth(firstDay);
-
-    console.log("================================");
-    console.log("PERÍODO DA CONSULTA");
-    console.log({
-        firstDay,
-        lastDay,
-    });
-    console.log("================================");
+    const firstDay = new Date(Date.UTC(year, month - 1, 1));
+    const lastDay = new Date(Date.UTC(year, month, 0));
 
     const [service, workingHours, appointments, blockedDates] =
         await Promise.all([
@@ -113,22 +115,6 @@ async function loadAvailabilityContext(
             }),
         ]);
 
-    console.log("================================");
-    console.log("AGENDAMENTOS ENCONTRADOS");
-    console.log("TOTAL:", appointments.length);
-
-    appointments.forEach((appointment) => {
-        console.log({
-            id: appointment.id_appointment,
-            date: appointment.date,
-            hour: formatUtcTime(appointment.hour),
-            status: appointment.status,
-            duration: appointment.services.duration,
-        });
-    });
-
-    console.log("================================");
-
     if (!service) {
         throw new Error("Serviço não encontrado.");
     }
@@ -154,19 +140,18 @@ export async function getAvailableDaysService(
         year
     );
 
-    const firstDay = startOfMonth(new Date(year, month - 1));
-    const lastDay = endOfMonth(firstDay);
-
-    const days = eachDayOfInterval({
-        start: firstDay,
-        end: lastDay,
-    });
+    const firstDay = new Date(Date.UTC(year, month - 1, 1));
+    const lastDay = new Date(Date.UTC(year, month, 0));
 
     const availableDays: string[] = [];
 
-    for (const day of days) {
-        if (getAvailableHours(day, context).length) {
-            availableDays.push(format(day, "yyyy-MM-dd"));
+    for (
+        let day = new Date(firstDay);
+        day <= lastDay;
+        day.setUTCDate(day.getUTCDate() + 1)
+    ) {
+        if (getAvailableHours(day, context).length > 0) {
+            availableDays.push(formatUtcDate(day));
         }
     }
 
@@ -178,25 +163,27 @@ export async function getAvailableHoursService(
     serviceId: number,
     date: Date
 ) {
+    const normalizedDate = normalizeInputDate(date);
+
     const context = await loadAvailabilityContext(
         tx,
         serviceId,
-        date.getMonth() + 1,
-        date.getFullYear()
+        normalizedDate.getUTCMonth() + 1,
+        normalizedDate.getUTCFullYear()
     );
 
-    return getAvailableHours(date, context);
+    return getAvailableHours(normalizedDate, context);
 }
 
 function getAvailableHours(
     date: Date,
     context: AvailabilityContext
-) {
-    const currentDate = format(date, "yyyy-MM-dd");
+): string[] {
+    const currentDate = formatUtcDate(date);
 
     const workingHours = context.workingHours.find(
         (workingHour) =>
-            workingHour.day_of_week === date.getDay()
+            workingHour.day_of_week === date.getUTCDay()
     );
 
     if (
@@ -210,26 +197,13 @@ function getAvailableHours(
 
     const appointments = context.appointments.filter(
         (appointment) =>
-            format(appointment.date, "yyyy-MM-dd") === currentDate
+            formatUtcDate(appointment.date) === currentDate
     );
 
     const blockedDates = context.blockedDates.filter(
         (blocked) =>
-            format(blocked.block_date, "yyyy-MM-dd") === currentDate
+            formatUtcDate(blocked.block_date) === currentDate
     );
-
-    console.log("================================");
-    console.log("DATA CONSULTADA:", currentDate);
-    console.log("AGENDAMENTOS DO DIA:");
-
-    console.log(
-        appointments.map((appointment) => ({
-            date: format(appointment.date, "yyyy-MM-dd"),
-            hour: formatUtcTime(appointment.hour),
-        }))
-    );
-
-    console.log("================================");
 
     const slots = generateTimeSlots(
         workingHours.start_time,
@@ -270,14 +244,12 @@ function hasAppointmentConflict(
 ): boolean {
     const [hours, minutes] = slot.split(":").map(Number);
 
-    const slotStartMinutes = hours * 60 + minutes;
-    const slotEndMinutes = slotStartMinutes + serviceDuration;
+    const slotStart = hours * 60 + minutes;
+    const slotEnd = slotStart + serviceDuration;
 
     for (const appointment of appointments) {
         const [appointmentHours, appointmentMinutes] =
-            formatUtcTime(appointment.hour)
-                .split(":")
-                .map(Number);
+            formatUtcTime(appointment.hour).split(":").map(Number);
 
         const appointmentStart =
             appointmentHours * 60 + appointmentMinutes;
@@ -285,58 +257,9 @@ function hasAppointmentConflict(
         const appointmentEnd =
             appointmentStart + appointment.services.duration;
 
-        console.log({
-            slot,
-            appointmentHour: formatUtcTime(appointment.hour),
-            slotStartMinutes,
-            slotEndMinutes,
-            appointmentStart,
-            appointmentEnd,
-        });
-
-        const conflict =
-            slotStartMinutes < appointmentEnd &&
-            slotEndMinutes > appointmentStart;
-
-        if (conflict) {
-            console.log("HORÁRIO BLOQUEADO:", slot);
-            return true;
-        }
-    }
-
-    return false;
-}
-
-
-function hasBlockedConflict(
-    slot: string,
-    serviceDuration: number,
-    blockedDates: BlockedDateData[]
-): boolean {
-    const [hours, minutes] = slot.split(":").map(Number);
-
-    const slotStartMinutes = hours * 60 + minutes;
-    const slotEndMinutes = slotStartMinutes + serviceDuration;
-
-    for (const blocked of blockedDates) {
-        // Dia inteiro bloqueado
-        if (!blocked.start_time || !blocked.end_time) {
-            return true;
-        }
-
-        // Datas bloqueadas são armazenadas usando horário local.
-        // Portanto, aqui devemos utilizar getHours() e getMinutes().
-        const blockedStart =
-            blocked.start_time.getHours() * 60 +
-            blocked.start_time.getMinutes();
-
-        const blockedEnd =
-            blocked.end_time.getHours() * 60 +
-            blocked.end_time.getMinutes();
-
         if (
-            slotStartMinutes < blockedEnd &&
-            slotEndMinutes > blockedStart
+            slotStart < appointmentEnd &&
+            slotEnd > appointmentStart
         ) {
             return true;
         }
@@ -345,12 +268,47 @@ function hasBlockedConflict(
     return false;
 }
 
+function hasBlockedConflict(
+    slot: string,
+    serviceDuration: number,
+    blockedDates: BlockedDateData[]
+): boolean {
+    const [hours, minutes] = slot.split(":").map(Number);
+
+    const slotStart = hours * 60 + minutes;
+    const slotEnd = slotStart + serviceDuration;
+
+    for (const blocked of blockedDates) {
+        // Se não houver início ou fim, o dia inteiro está bloqueado.
+        if (!blocked.start_time || !blocked.end_time) {
+            return true;
+        }
+
+        // Os horários foram armazenados em UTC.
+        const blockedStart =
+            blocked.start_time.getUTCHours() * 60 +
+            blocked.start_time.getUTCMinutes();
+
+        const blockedEnd =
+            blocked.end_time.getUTCHours() * 60 +
+            blocked.end_time.getUTCMinutes();
+
+        if (
+            slotStart < blockedEnd &&
+            slotEnd > blockedStart
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 function finishesWithinWorkingHours(
     slot: string,
     serviceDuration: number,
     endTime: Date
-) {
+): boolean {
     const [hours, minutes] = slot.split(":").map(Number);
 
     const slotEnd =
@@ -372,12 +330,21 @@ function generateTimeSlots(
 ): string[] {
     const slots: string[] = [];
 
-    let current = new Date(startTime);
+    let current =
+        startTime.getUTCHours() * 60 +
+        startTime.getUTCMinutes();
 
-    while (current < endTime) {
-        slots.push(formatUtcTime(current));
+    const end =
+        endTime.getUTCHours() * 60 +
+        endTime.getUTCMinutes();
 
-        current = addMinutes(current, interval);
+    while (current < end) {
+        const hours = String(Math.floor(current / 60)).padStart(2, "0");
+        const minutes = String(current % 60).padStart(2, "0");
+
+        slots.push(`${hours}:${minutes}`);
+
+        current += interval;
     }
 
     return slots;

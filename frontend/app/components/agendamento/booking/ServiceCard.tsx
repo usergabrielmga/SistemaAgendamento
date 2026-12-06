@@ -1,7 +1,7 @@
 "use client";
 
-import { PiScissorsLight } from "react-icons/pi";
 import { BookingService } from "../../../types/agendamento/booking.types";
+import { Sparkles } from "lucide-react";
 
 interface ServiceCardProps {
   service: BookingService;
@@ -55,7 +55,7 @@ export default function ServiceCard({
               }
             `}
           >
-            <PiScissorsLight size={22} />
+            <Sparkles size={18} className="text-[#C97B63]" />
           </div>
 
           <div className="min-w-0">

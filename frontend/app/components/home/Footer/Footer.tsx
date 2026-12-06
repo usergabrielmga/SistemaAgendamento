@@ -24,7 +24,7 @@ export default function Footer() {
                 {/* Logo */}
                 <div>
                     <h2 className="text-2xl sm:text-3xl font-black tracking-[0.2em]">
-                        JENYFER.
+                        JHENYFFER.
                     </h2>
 
                     <p className="mt-4 sm:mt-6 text-sm sm:text-base leading-7 sm:leading-8 text-[#D7C9C2]">

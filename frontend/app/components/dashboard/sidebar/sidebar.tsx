@@ -9,13 +9,17 @@ export default function Sidebar() {
     <aside
       className="
       hidden
-      lg:flex
-      flex-col
-      justify-between
-      w-72
-      h-screen
-      border-r
-      bg-white
+    lg:flex
+    flex-col
+    justify-between
+    w-72
+    h-screen
+    min-h-screen
+    shrink-0
+    sticky
+    top-0
+    border-r
+    bg-white
       "
     >
       <div>

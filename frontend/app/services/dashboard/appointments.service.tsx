@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "https://sistema-agendamento-lovat.vercel.app/appointments";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/appointments`;
 
 export async function getAppointments() {
     const response = await axios.get(API_URL);

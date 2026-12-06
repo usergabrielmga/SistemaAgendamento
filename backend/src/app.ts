@@ -11,6 +11,7 @@ import workingHoursRoutes from "./routes/dashboard/hours.routes";
 import blockedDatesRoutes from "./routes/dashboard/blocked.dates.routes";
 import dashboardRoutes from "./routes/dashboard/dashbord.routes";
 import bookingRoutes from "./routes/agendamento/booking.routes";
+import reportRoutes from "./routes/dashboard/report.routes";
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.use(serviceRoutes);
 app.use(appointmentsRoutes);
 app.use(workingHoursRoutes);
 app.use(blockedDatesRoutes);
+app.use(reportRoutes);
 
 // Dashboard
 app.use("/dashboard", dashboardRoutes);

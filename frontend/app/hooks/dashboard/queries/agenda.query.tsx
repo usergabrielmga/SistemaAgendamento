@@ -15,18 +15,19 @@ export async function fetchAgendaAppointments(): Promise<AgendaAppointment[]> {
     getServices(),
   ]);
 
-  return appointments.map((appointment:any)=>{
+
+
+  return appointments.map((appointment: any) => {
 
     const client = clients.find(
-      (client:any)=>
+      (client: any) =>
         client.id_client === appointment.id_client
     );
 
     const service = services.find(
-      (service:any)=>
+      (service: any) =>
         service.id_service === appointment.id_service
     );
-
 
     return {
       id_appointment:
@@ -44,12 +45,14 @@ export async function fetchAgendaAppointments(): Promise<AgendaAppointment[]> {
       service:
         service?.name ?? "Serviço",
 
+      serviceDescription:
+        service?.description ?? "",
+
       duration:
         service?.duration ?? 0,
 
       price:
         service?.price ?? "0",
-
 
       hour:
         new Date(
@@ -57,8 +60,8 @@ export async function fetchAgendaAppointments(): Promise<AgendaAppointment[]> {
         ).toLocaleTimeString(
           "pt-BR",
           {
-            hour:"2-digit",
-            minute:"2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
           }
         ),
 
@@ -67,7 +70,9 @@ export async function fetchAgendaAppointments(): Promise<AgendaAppointment[]> {
 
       date:
         appointment.date,
+
+      observations:
+        appointment.observations ?? "",
     };
   });
-
 }

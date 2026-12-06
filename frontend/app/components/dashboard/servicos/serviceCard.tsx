@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Trash2, Scissors } from "lucide-react";
+import { Pencil, Trash2, Sparkles } from "lucide-react";
 import { Services } from "@/app/types/dashboard/services.type";
 
 interface Props {
@@ -18,7 +18,7 @@ export default function ServiceCard({
         <div className="bg-white border rounded-2xl px-4 py-4 md:px-6 flex items-center justify-between hover:shadow-sm transition">
             <div className="flex items-center gap-4 min-w-0">
                 <div className="w-12 h-12 rounded-full bg-[#FAF4F2] flex items-center justify-center">
-                    <Scissors size={18} className="text-[#C97B63]" />
+                    <Sparkles size={18} className="text-[#C97B63]" />
                 </div>
 
                 <div className="min-w-0">

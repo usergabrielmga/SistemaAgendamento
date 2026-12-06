@@ -35,6 +35,7 @@ export interface AgendaAppointment {
   email: string;
 
   service: string;
+  serviceDescription: string;
   duration: number;
   price: string;
 

@@ -1,8 +1,15 @@
+
 import { Prisma } from "@prisma/client";
 
 type Transaction = Prisma.TransactionClient;
 
-import { addMinutes, eachDayOfInterval, endOfMonth, format, startOfMonth } from "date-fns";
+import {
+    addMinutes,
+    eachDayOfInterval,
+    endOfMonth,
+    format,
+    startOfMonth,
+} from "date-fns";
 
 interface ServiceData {
     id_service: number;
@@ -37,6 +44,17 @@ interface AvailabilityContext {
     blockedDates: BlockedDateData[];
 }
 
+/**
+ * Formata um horário utilizando UTC.
+ * Evita deslocamentos causados pelo fuso horário do servidor.
+ */
+function formatUtcTime(date: Date): string {
+    const hours = String(date.getUTCHours()).padStart(2, "0");
+    const minutes = String(date.getUTCMinutes()).padStart(2, "0");
+
+    return `${hours}:${minutes}`;
+}
+
 async function loadAvailabilityContext(
     tx: Transaction,
     serviceId: number,
@@ -54,42 +72,46 @@ async function loadAvailabilityContext(
     });
     console.log("================================");
 
-    const [service, workingHours, appointments, blockedDates] = await Promise.all([
-        tx.services.findUnique({
-            where: {
-                id_service: serviceId,
-            },
-            select: {
-                id_service: true,
-                duration: true,
-            },
-        }),
-        tx.working_hours.findMany(),
-        tx.appointments.findMany({
-            where: {
-                status: "Agendado",
-                date: {
-                    gte: firstDay,
-                    lte: lastDay,
+    const [service, workingHours, appointments, blockedDates] =
+        await Promise.all([
+            tx.services.findUnique({
+                where: {
+                    id_service: serviceId,
                 },
-            },
-            include: {
-                services: {
-                    select: {
-                        duration: true,
+                select: {
+                    id_service: true,
+                    duration: true,
+                },
+            }),
+
+            tx.working_hours.findMany(),
+
+            tx.appointments.findMany({
+                where: {
+                    status: "Agendado",
+                    date: {
+                        gte: firstDay,
+                        lte: lastDay,
                     },
                 },
-            },
-        }),
-        tx.blocked_dates.findMany({
-            where: {
-                block_date: {
-                    gte: firstDay,
-                    lte: lastDay,
+                include: {
+                    services: {
+                        select: {
+                            duration: true,
+                        },
+                    },
                 },
-            },
-        }),
-    ]);
+            }),
+
+            tx.blocked_dates.findMany({
+                where: {
+                    block_date: {
+                        gte: firstDay,
+                        lte: lastDay,
+                    },
+                },
+            }),
+        ]);
 
     console.log("================================");
     console.log("AGENDAMENTOS ENCONTRADOS");
@@ -99,7 +121,7 @@ async function loadAvailabilityContext(
         console.log({
             id: appointment.id_appointment,
             date: appointment.date,
-            hour: appointment.hour,
+            hour: formatUtcTime(appointment.hour),
             status: appointment.status,
             duration: appointment.services.duration,
         });
@@ -125,7 +147,13 @@ export async function getAvailableDaysService(
     month: number,
     year: number
 ) {
-    const context = await loadAvailabilityContext(tx, serviceId, month, year);
+    const context = await loadAvailabilityContext(
+        tx,
+        serviceId,
+        month,
+        year
+    );
+
     const firstDay = startOfMonth(new Date(year, month - 1));
     const lastDay = endOfMonth(firstDay);
 
@@ -167,7 +195,8 @@ function getAvailableHours(
     const currentDate = format(date, "yyyy-MM-dd");
 
     const workingHours = context.workingHours.find(
-        (workingHour) => workingHour.day_of_week === date.getDay()
+        (workingHour) =>
+            workingHour.day_of_week === date.getDay()
     );
 
     if (
@@ -192,12 +221,14 @@ function getAvailableHours(
     console.log("================================");
     console.log("DATA CONSULTADA:", currentDate);
     console.log("AGENDAMENTOS DO DIA:");
+
     console.log(
         appointments.map((appointment) => ({
             date: format(appointment.date, "yyyy-MM-dd"),
-            hour: format(appointment.hour, "HH:mm"),
+            hour: formatUtcTime(appointment.hour),
         }))
     );
+
     console.log("================================");
 
     const slots = generateTimeSlots(
@@ -238,20 +269,25 @@ function hasAppointmentConflict(
     appointments: AppointmentData[]
 ): boolean {
     const [hours, minutes] = slot.split(":").map(Number);
+
     const slotStartMinutes = hours * 60 + minutes;
     const slotEndMinutes = slotStartMinutes + serviceDuration;
 
     for (const appointment of appointments) {
+        const [appointmentHours, appointmentMinutes] =
+            formatUtcTime(appointment.hour)
+                .split(":")
+                .map(Number);
+
         const appointmentStart =
-            Number(format(appointment.hour, "HH")) * 60 +
-            Number(format(appointment.hour, "mm"));
+            appointmentHours * 60 + appointmentMinutes;
 
         const appointmentEnd =
             appointmentStart + appointment.services.duration;
 
         console.log({
             slot,
-            appointmentHour: format(appointment.hour, "HH:mm"),
+            appointmentHour: formatUtcTime(appointment.hour),
             slotStartMinutes,
             slotEndMinutes,
             appointmentStart,
@@ -263,11 +299,7 @@ function hasAppointmentConflict(
             slotEndMinutes > appointmentStart;
 
         if (conflict) {
-            console.log(
-                "HORÁRIO BLOQUEADO:",
-                slot
-            );
-
+            console.log("HORÁRIO BLOQUEADO:", slot);
             return true;
         }
     }
@@ -281,22 +313,23 @@ function hasBlockedConflict(
     blockedDates: BlockedDateData[]
 ): boolean {
     const [hours, minutes] = slot.split(":").map(Number);
+
     const slotStartMinutes = hours * 60 + minutes;
     const slotEndMinutes = slotStartMinutes + serviceDuration;
 
     for (const blocked of blockedDates) {
-        // dia inteiro bloqueado
+        // Dia inteiro bloqueado
         if (!blocked.start_time || !blocked.end_time) {
             return true;
         }
 
         const blockedStart =
-            blocked.start_time.getHours() * 60 +
-            blocked.start_time.getMinutes();
+            blocked.start_time.getUTCHours() * 60 +
+            blocked.start_time.getUTCMinutes();
 
         const blockedEnd =
-            blocked.end_time.getHours() * 60 +
-            blocked.end_time.getMinutes();
+            blocked.end_time.getUTCHours() * 60 +
+            blocked.end_time.getUTCMinutes();
 
         if (
             slotStartMinutes < blockedEnd &&
@@ -322,8 +355,8 @@ function finishesWithinWorkingHours(
         serviceDuration;
 
     const workingEnd =
-        endTime.getHours() * 60 +
-        endTime.getMinutes();
+        endTime.getUTCHours() * 60 +
+        endTime.getUTCMinutes();
 
     return slotEnd <= workingEnd;
 }
@@ -334,10 +367,12 @@ function generateTimeSlots(
     interval: number = 30
 ): string[] {
     const slots: string[] = [];
+
     let current = new Date(startTime);
 
     while (current < endTime) {
-        slots.push(format(current, "HH:mm"));
+        slots.push(formatUtcTime(current));
+
         current = addMinutes(current, interval);
     }
 

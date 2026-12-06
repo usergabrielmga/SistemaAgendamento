@@ -10,7 +10,7 @@ interface CreateBookingPayload {
   email: string;
 }
 
-const API_URL = "https://sistema-agendamento-lovat.vercel.app/booking";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/booking`;
 
 export async function getServices(): Promise<BookingService[]> {
   const response = await axios.get<BookingService[]>(

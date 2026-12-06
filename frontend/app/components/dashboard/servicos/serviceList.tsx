@@ -51,7 +51,7 @@ export default function ServiceList({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="services-scroll max-h-[700px] overflow-y-auto space-y-2 pr-2 rounded-3xl">
       {services.map((service) => (
         <ServiceCard
           key={service.id_service}

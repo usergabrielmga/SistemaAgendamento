@@ -25,7 +25,7 @@ export default function AppointmentList({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="max-h-[600px] overflow-y-auto space-y-4 pr-2">
       {appointments.map((appointment) => (
         <AppointmentCard
           key={appointment.id_appointment}

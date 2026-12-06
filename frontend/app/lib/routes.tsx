@@ -5,6 +5,7 @@ import {
   Scissors,
   Settings,
   LogOut,
+  ChartNoAxesCombined,
 } from "lucide-react";
 
 export const routes = [
@@ -33,6 +34,11 @@ export const routes = [
     href: "/dashboard/configuracoes",
     icon: Settings,
   },
+  {
+    title: "Relatórios",
+    href: "/dashboard/report",
+    icon: ChartNoAxesCombined
+}
 ];
 
 export const logout = {

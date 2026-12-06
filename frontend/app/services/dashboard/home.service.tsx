@@ -1,8 +1,8 @@
 import axios from 'axios';
 
-const API_URL = "https://sistema-agendamento-lovat.vercel.app/services";
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/dashboard`;
 
 export async function getDashboardStats() {
-  const response = await axios.get("https://sistema-agendamento-lovat.vercel.app/dashboard/stats");
+  const response = await axios.get(`${API_URL}/stats`);
   return response.data;
 }

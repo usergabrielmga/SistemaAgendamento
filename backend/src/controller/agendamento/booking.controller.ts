@@ -73,7 +73,9 @@ export async function getAvailableHours(req: Request, res: Response): Promise<vo
             return;
         }
 
-        const appointmentDate = new Date(String(date));
+        const [year, month, day] = String(date).split("-").map(Number);
+
+        const appointmentDate = new Date(year, month - 1, day);
 
         const hours = await prisma.$transaction(
             async (tx: Prisma.TransactionClient) => {

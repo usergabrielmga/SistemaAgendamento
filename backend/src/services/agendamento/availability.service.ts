@@ -307,6 +307,7 @@ function hasAppointmentConflict(
     return false;
 }
 
+
 function hasBlockedConflict(
     slot: string,
     serviceDuration: number,
@@ -323,13 +324,15 @@ function hasBlockedConflict(
             return true;
         }
 
+        // Datas bloqueadas são armazenadas usando horário local.
+        // Portanto, aqui devemos utilizar getHours() e getMinutes().
         const blockedStart =
-            blocked.start_time.getUTCHours() * 60 +
-            blocked.start_time.getUTCMinutes();
+            blocked.start_time.getHours() * 60 +
+            blocked.start_time.getMinutes();
 
         const blockedEnd =
-            blocked.end_time.getUTCHours() * 60 +
-            blocked.end_time.getUTCMinutes();
+            blocked.end_time.getHours() * 60 +
+            blocked.end_time.getMinutes();
 
         if (
             slotStartMinutes < blockedEnd &&
@@ -341,6 +344,7 @@ function hasBlockedConflict(
 
     return false;
 }
+
 
 function finishesWithinWorkingHours(
     slot: string,

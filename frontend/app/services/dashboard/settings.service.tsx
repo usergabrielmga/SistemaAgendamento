@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 import {
@@ -5,7 +6,7 @@ import {
   CreateBlockedDate,
 } from "../../types/dashboard/settings.type";
 
-const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/settings`;
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function getBlockedDates() {
   const { data } = await axios.get<BlockedDate[]>(
@@ -38,9 +39,7 @@ export async function updateBlockedDate(
   return data;
 }
 
-export async function deleteBlockedDate(
-  id: number
-) {
+export async function deleteBlockedDate(id: number) {
   await axios.delete(
     `${API_URL}/blocked-dates/${id}`
   );

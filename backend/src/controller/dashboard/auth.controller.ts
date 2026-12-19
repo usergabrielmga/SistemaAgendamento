@@ -3,7 +3,6 @@ import AuthService from "../../services/dashboard/auth.service";
 
 class AuthController {
     static async login(req: Request, res: Response) {
-        console.log("LOGIN RECEBIDO:", req.body);
 
         const { username, password } = req.body;
 

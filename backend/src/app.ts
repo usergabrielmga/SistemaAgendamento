@@ -1,8 +1,7 @@
-
 import express from "express";
 import { corsConfig } from "./config/cors";
+import { authMiddleware } from "./middleware/middleware";
 
-// Rotas
 import clientRoutes from "./routes/dashboard/client.routes";
 import authRoutes from "./routes/dashboard/auth.routes";
 import serviceRoutes from "./routes/dashboard/service.routes";
@@ -15,30 +14,25 @@ import reportRoutes from "./routes/dashboard/report.routes";
 
 const app = express();
 
-// Middlewares
 app.use(corsConfig);
 app.use(express.json());
 
-// Rota principal
+// ---------- PÚBLICAS ----------
 app.get("/", (req, res) => {
-  res.status(200).json({
-    message: "API rodando 🚀",
-  });
+  res.status(200).json({ message: "API rodando 🚀" });
 });
+app.use(authRoutes);      // POST /login
+app.use(bookingRoutes);   // /booking/* (cliente final agendando)
 
-// Rotas do sistema
+// ---------- PROTEGIDAS (tudo abaixo exige token) ----------
+app.use(authMiddleware);
+
 app.use(clientRoutes);
-app.use(authRoutes);
 app.use(serviceRoutes);
 app.use(appointmentsRoutes);
 app.use(workingHoursRoutes);
 app.use(blockedDatesRoutes);
 app.use(reportRoutes);
-
-// Dashboard
 app.use("/dashboard", dashboardRoutes);
-
-// Agendamentos públicos
-app.use(bookingRoutes);
 
 export default app;

@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import api from "../../lib/api";
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/report`;
 
@@ -55,24 +56,17 @@ class ReportService {
         startDate: string,
         endDate: string
     ): Promise<ReportData> {
+        try {
+            const response = await api.get<ReportData>(API_URL, {
+                params: { startDate, endDate },
+            });
 
-        const response = await fetch(
-            `${API_URL}?startDate=${startDate}&endDate=${endDate}`,
-            {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                cache: "no-store",
-            }
-        );
-
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || "Erro ao buscar relatório");
+            return response.data;
+        } catch (error: any) {
+            throw new Error(
+                error.response?.data?.message || "Erro ao buscar relatório"
+            );
         }
-
-        return response.json();
     }
 }
 
